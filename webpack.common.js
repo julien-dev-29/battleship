@@ -7,7 +7,7 @@ module.exports = {
     },
     plugins: [
         new HtmlWebpackPlugin({
-            title: 'Battleship',
+            template: './src/template.html',
         }),
     ],
     output: {

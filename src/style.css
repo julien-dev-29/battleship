@@ -1,3 +1,47 @@
 body {
-  background-color: #12a594;
+  height: 100vh;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  background-color: #0d1514;
+}
+
+.board {
+  width: 500px;
+  height: 500px;
+  background-color: #0d2d2a;
+  border: 3px solid #145750;
+  border-radius: 3px;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+}
+
+.square {
+  box-sizing: border-box;
+  height: 50px;
+  border: 1px solid #145750;
+}
+
+.square:hover {
+  background-color: #023b37;
+}
+
+.ship {
+  background-color: #084843;
+}
+
+.missed {
+  background-color: #E5484D;
+}
+
+.missed:hover {
+  background-color: #EC5D5E;
+}
+
+.attacked {
+  background-color: #12A594;
+}
+
+.attacked:hover {
+  background-color: #0EB39E;
 }
