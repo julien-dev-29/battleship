@@ -1,23 +1,24 @@
 /**
- * 
+ * @class Ship
  */
 class Ship {
-    constructor(length, type) {
-        this.type = type
+    constructor(length) {
         this.length = length
         this.hits = 0
-        this.sunk = false
     }
 
     /**
+     * Increment the number of hits
      * 
      * @returns 
      */
     hit() {
-        return ++this.hits
+        ++this.hits
+        return this.hits
     }
 
     /**
+     * Return true if the ship is sunk
      * 
      * @returns 
      */

@@ -1,6 +1,6 @@
-import Ship from "./ship.js";
+import Ship from "../model/ship.js";
 
-test('Ship hit test', () => {
+test('hit() ans isSunk() test', () => {
     const ship = new Ship(4)
     expect(ship.hit()).toBe(1)
     expect(ship.hit()).toBe(2)

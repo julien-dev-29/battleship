@@ -1,4 +1,4 @@
-import Gameboard from "../gameboard/gameboard.js"
+import Gameboard from "./gameboard.js"
 
 class Player {
     constructor() {
