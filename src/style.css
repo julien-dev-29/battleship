@@ -27,8 +27,8 @@ header h1 {
   justify-content: space-evenly;
 }
 
-.board-player-container ,
-.board-enemy-container{
+.board-player-container,
+.board-enemy-container {
   color: #0bd8b6;
 }
 
@@ -50,7 +50,7 @@ header h1 {
 
 .square:hover {
   background-color: #023b37;
-  border: 1px solid #207E73;
+  border: 1px solid #207e73;
 }
 
 .ship {
@@ -58,19 +58,19 @@ header h1 {
 }
 
 .missed {
-  background-color: #e5484d;
+  background-color: #003362;
 }
 
 .missed:hover {
-  background-color: #ec5d5e;
+  background-color: #003362;
 }
 
 .attacked {
-  background-color: #12a594;
+  background-color: #3b1219;
 }
 
 .attacked:hover {
-  background-color: #0eb39e;
+  background-color: #500f1c;
 }
 
 .message {
@@ -92,6 +92,7 @@ header h1 {
 }
 
 button {
+  flex: 1;
   margin-top: 5px;
   font-size: 16px;
   border-radius: 3px;
@@ -99,6 +100,7 @@ button {
   border: none;
   background-color: #12a594;
   color: white;
+  transition: all 200ms;
 }
 
 button:hover {
@@ -107,12 +109,18 @@ button:hover {
 
 button:active {
   background-color: #12a594;
-  transform: translateY(0.5px);
+  transform: scale(0.98);
 }
 
 button:disabled {
   background-color: #084843;
   color: rgb(162, 162, 162);
+}
+
+.button-container {
+  width: 100%;
+  display: flex;
+  gap: 5px;
 }
 
 /* width */

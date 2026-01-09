@@ -1,5 +1,6 @@
 import Gameboard from "./model/gameboard.js"
 import Player from "./model/player.js"
+import Ship from "./model/ship.js"
 import utils from "./utils.js"
 
 /**
@@ -7,137 +8,176 @@ import utils from "./utils.js"
  * Screen rendering and events handling
  */
 const DOM = (() => {
-
     const messageBoard = document.querySelector('.message')
     const playerBoard = document.querySelector(".board-player")
+    const enemyBoard = document.querySelector(".board-enemy")
     let isGamePlaying = false
     const startButton = document.querySelector('#startButton')
     const resetButton = document.querySelector('#resetButton')
     const randomizeButton = document.querySelector('#randomizeButton')
-    
+
     /**
-     * Render the player gameboard
      * 
      * @param {Gameboard} gameboard 
-     * @param {String} player 
      */
-    const renderPlayerGameboard = (/** @type {Gameboard}*/gameboard) => {
+    const renderPlayerGameboard = (gameboard) => {
         playerBoard.replaceChildren()
-        gameboard.board.forEach(row => {
-            const rowElement = document.createElement('div')
-            row.forEach(square => {
-                rowElement.append(createSquareElement(square))
+        gameboard.board.forEach((row) => {
+            row.forEach((square) => {
+                const squareElement = document.createElement('div')
+                squareElement.classList.add('square')
+                utils.addClassList(square, squareElement)
+                if (square instanceof Ship) squareElement.classList.add('ship')
+                playerBoard.append(squareElement)
             })
-            playerBoard.append(rowElement)
-        })
+        });
     }
 
     /**
-     * Render the enemy gameboard
      * 
      * @param {Gameboard} enemyGameboard 
      * @param {Gameboard} playerGameboard 
      */
-    const renderEnemyGameboard = (/** @type {Gameboard}*/enemyGameboard, /** @type {Gameboard}*/playerGameboard) => {
-        const enemyBoardElmt = document.querySelector(".board-enemy")
-        enemyBoardElmt.replaceChildren()
-        enemyGameboard.board.forEach(row => {
-            const rowElement = document.createElement('div')
-            row.forEach(square => {
-                const squareElement = createSquareElement(square)
-                if (square.attacked) squareElement.classList.add('attacked')
-                squareElement.dataset['missedAttack'] = square.missedAttack
-                if (square.missedAttack) squareElement.classList.add('missed')
+    const renderEnemyGameboard = (enemyGameboard, /** @type {Gameboard}*/playerGameboard) => {
+        enemyBoard.replaceChildren()
+        enemyGameboard.board.forEach((row, x) => {
+            row.forEach((square, y) => {
+                const squareElement = document.createElement('div')
+                squareElement.classList.add('square')
+                squareElement.dataset['x'] = x
+                squareElement.dataset['y'] = y
+                utils.addClassList(square, squareElement)
                 squareElement.addEventListener('click', (e) => {
                     if (isGamePlaying) {
-                        try {
-                            const x = e.target.dataset['x']
-                            const y = e.target.dataset['y']
-                            const result = enemyGameboard.receiveAttack(x, y)
-                            const messageElmt = document.createElement('p')
-                            if (enemyGameboard.areShipsSunk()) {
-                                isGamePlaying = false
-                                messageElmt.textContent = "Vous avez gagné!"
-                            } else {
-                                const date = new Date()
-                                messageElmt.textContent = `${date.getHours()}:${date.getMinutes()}:${date.getSeconds()} =>
-                        Vous avez joué en ${x}, ${y}. ${result}`
-                            }
-                            messageBoard.prepend(messageElmt)
-                        } catch (error) {
-                            return alert(error.message)
-                        }
-                        renderEnemyGameboard(enemyGameboard, playerGameboard)
-                        if (isGamePlaying) {
-                            const { randomX, randomY } = utils.randomCoord()
-                            try {
-                                const result = playerGameboard.receiveAttack(randomX, randomY)
-                                const messageElmt = document.createElement('p')
-                                const date = new Date()
-                                messageElmt.textContent = `${date.getHours()}:${date.getMinutes()}:${date.getSeconds()} =>
-                        L'ordinateur a joué en ${randomX}, ${randomY}. ${result}`
-                                messageBoard.prepend(messageElmt)
-                            } catch (error) {
-                                alert(error.message)
-                            }
+                        let xCoord = e.target.dataset['x']
+                        let yCoord = e.target.dataset['y']
+                        if (enemyGameboard.receiveAttack(xCoord, yCoord)) {
+                            renderEnemyGameboard(enemyGameboard, playerGameboard)
+                            if (checkWinner(enemyGameboard, "Vous avez gagné!!!")) return
+                            displayMessage(enemyGameboard, xCoord, yCoord, "Vous avez joué")
+                            let randomX, randomY;
+                            do {
+                                const coord = utils.randomCoord();
+                                randomX = coord.randomX;
+                                randomY = coord.randomY;
+                            } while (containCoord(playerGameboard.shots, [randomX, randomY]));
+                            playerGameboard.receiveAttack(randomX, randomY)
                             renderPlayerGameboard(playerGameboard)
+                            if (checkWinner(playerGameboard, "Vous avez perdu!")) return
+                            displayMessage(playerGameboard, xCoord, yCoord, "L'ordinateur a joué")
                         }
                     }
                 })
-                rowElement.append(squareElement)
+                enemyBoard.append(squareElement)
             })
-            enemyBoardElmt.append(rowElement)
-        })
+        });
     }
 
     /**
      * 
-     * @param {Square} square 
+     * @param {Array} array 
+     * @param {Array} coord 
      * @returns 
      */
-    const createSquareElement = (square) => {
-        const squareElement = document.createElement('div')
-        squareElement.classList.add('square')
-        squareElement.dataset['ship'] = square.ship
-        squareElement.dataset['attacked'] = square.attacked
-        squareElement.dataset['missedAttack'] = square.missedAttack
-        addClasses(square, squareElement)
-        squareElement.dataset['x'] = square.x
-        squareElement.dataset['y'] = square.y
-        return squareElement
+    const containCoord = (array, coord) => {
+        return array.some(i => i[0] === coord[0] && i[1] === coord[1])
     }
 
-    const addClasses = (square, squareElement) => {
-        if (square.ship) squareElement.classList.add('ship')
-        if (square.attacked) squareElement.classList.add('attacked')
-        if (square.missedAttack) squareElement.classList.add('missed')
+    /**
+     * 
+     * @param {Gameboard} board 
+     * @param {Number} x 
+     * @param {Number} y 
+     * @param {String} message 
+     */
+    const displayMessage = (board, x, y, message) => {
+        let shotMessage = `${message} en ${x}, ${y}`
+        if (board.board[x][y] === "shot") {
+            shotMessage += ". Touché"
+        } else {
+            shotMessage += ". Raté"
+        }
+        let messageElement = document.createElement('p')
+        messageElement.textContent = shotMessage
+        messageBoard.prepend(messageElement)
     }
 
+    /**
+     * 
+     * @param {Gameboard} gameboard 
+     * @param {String} message 
+     * @returns 
+     */
+    const checkWinner = (gameboard, message) => {
+        if (gameboard.areShipsSunk()) {
+            console.log("yolo" + gameboard.areShipsSunk());
+            const winMessage = document.createElement('p')
+            winMessage.style.fontSize = "24px"
+            winMessage.textContent = message
+            messageBoard.prepend(winMessage)
+            isGamePlaying = false
+            return true
+        } return false
+    }
+
+    /**
+     * 
+     */
     const initBoards = () => {
+        isGamePlaying = false
         messageBoard.replaceChildren()
-        const player = new Player()
-        // player.gameboard.placeShip('carrier', 0, 0, "v")
-        // player.gameboard.placeShip('battleship', 2, 0, "v")
-        // player.gameboard.placeShip('cruiser', 2, 5, "h")
-        // player.gameboard.placeShip('submarine', 7, 0, "h")
-        // player.gameboard.placeShip('destroyer', 4, 7, "h")
-
-        const enemy = new Player()
-        // enemy.gameboard.placeShip('carrier', 1, 1, "v")
-        // enemy.gameboard.placeShip('battleship', 3, 0, "v")
-        // enemy.gameboard.placeShip('cruiser', 2, 5, "h")
-        // enemy.gameboard.placeShip('submarine', 7, 0, "h")
-        // enemy.gameboard.placeShip('destroyer', 5, 7, "h")
-        renderEnemyGameboard(enemy.gameboard, player.gameboard)
-        renderPlayerGameboard(player.gameboard)
+        randomPlaceShip()
     }
 
+    /**
+     * 
+     */
     const randomPlaceShip = () => {
-
+        let player = new Player()
+        let enemy = new Player()
+        const shipsSizes = [5, 4, 3, 3, 2]
+        const placeForBoard = (/**@type {Gameboard} */ gameboard) => {
+            shipsSizes.forEach(size => {
+                let placed = false
+                while (!placed) {
+                    const { randomX, randomY, orientation } = utils.randomCoord()
+                    if (gameboard.canPlaceShip(size, randomX, randomY, orientation)) {
+                        gameboard.placeShip(size, randomX, randomY, orientation)
+                        placed = true
+                    }
+                }
+            })
+        }
+        placeForBoard(player.gameboard)
+        placeForBoard(enemy.gameboard)
+        renderPlayerGameboard(player.gameboard);
+        renderEnemyGameboard(enemy.gameboard, player.gameboard)
     }
-    randomizeButton.addEventListener('click', randomPlaceShip)
 
-    return { renderPlayerGameboard, renderEnemyGameboard, initBoards }
+    /**
+     * 
+     */
+    const reset = () => {
+        startButton.disabled = false
+        randomizeButton.disabled = false
+        resetButton.disabled = true
+        initBoards()
+    }
+
+    startButton.addEventListener('click', () => {
+        isGamePlaying = true
+        const message = "Que la partie commence!"
+        const messageElement = document.createElement('p')
+        messageElement.textContent = message
+        messageBoard.prepend(messageElement)
+        randomizeButton.disabled = true
+        startButton.disabled = true
+        resetButton.disabled = false
+    })
+    randomizeButton.addEventListener('click', initBoards)
+    resetButton.disabled = true
+    resetButton.addEventListener('click', reset)
+    return { initBoards }
 })()
 
 export default DOM

@@ -23,11 +23,6 @@ test('placeShip() test', () => {
     expect(gameboard.board[0][4]).toBeNull()
 })
 
-test('placeShip() with out of bound coord', () => {
-    const gameboard = new Gameboard()
-    expect(gameboard.placeShip(4, 11, 11, "v")).toBeFalsy()
-})
-
 test('receiveAttack()', () => {
     const gameboard = new Gameboard()
     gameboard.placeShip(4, 0, 0, "v")
@@ -40,11 +35,10 @@ test('receiveAttack()', () => {
 test('receiveAttack() with a missed shot', () => {
     const gameboard = new Gameboard()
     gameboard.placeShip(4, 0, 0, "v")
-
-    expect(gameboard.receiveAttack(0, 4)).toBeFalsy()
-    expect(gameboard.receiveAttack(0, 5)).toBeFalsy()
-    expect(gameboard.receiveAttack(0, 6)).toBeFalsy()
-    expect(gameboard.receiveAttack(0, 7)).toBeFalsy()
+    gameboard.receiveAttack(0, 4)
+    gameboard.receiveAttack(0, 5)
+    gameboard.receiveAttack(0, 6)
+    gameboard.receiveAttack(0, 7)
     expect(gameboard.missedShots).toContainEqual([0, 4])
     expect(gameboard.missedShots).toContainEqual([0, 5])
     expect(gameboard.missedShots).toContainEqual([0, 6])

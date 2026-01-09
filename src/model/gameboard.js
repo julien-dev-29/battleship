@@ -6,7 +6,7 @@ class Gameboard {
     constructor() {
         this.board = []
         this.ships = []
-        this.missedShots = []
+        this.shots = []
         this.init()
     }
 
@@ -34,19 +34,39 @@ class Gameboard {
     placeShip(number, x, y, orientation) {
         const ship = new Ship(number)
         this.ships.push(ship)
-        if (this.#validateCoord(x, y, orientation)) {
-            for (let i = 0; i < ship.length; i++) {
-                if (orientation === "v") {
-                    this.board[x][y + i] = ship
-                } else {
-                    this.board[x + i][y] = ship
-                }
+        for (let i = 0; i < ship.length; i++) {
+            if (orientation === "v") {
+                this.board[x][y + i] = ship
+            } else {
+                this.board[x + i][y] = ship
             }
-            return ship
-        } else {
-            return false
         }
+        return ship
     }
+
+    /**
+     * 
+     * @param {Number} length 
+     * @param {Number} x 
+     * @param {Number} y 
+     * @param {String} orientation 
+     * @returns 
+     */
+    canPlaceShip(length, x, y, orientation) {
+        if (orientation === "v") {
+            if (y + length > 10) return false;
+            for (let i = 0; i < length; i++) {
+                if (this.board[x][y + i] !== null) return false;
+            }
+        } else {
+            if (x + length > 10) return false;
+            for (let i = 0; i < length; i++) {
+                if (this.board[x + i][y] !== null) return false;
+            }
+        }
+        return true;
+    }
+
 
     /** 
      * 
@@ -54,10 +74,18 @@ class Gameboard {
      * @param {Number} y 
      */
     receiveAttack(x, y) {
-        if (this.board[x][y] !== null) {
-            this.board[x][y].hit()
+        if (this.board[x][y] === "shot" || this.board[x][y] === "missedShot") {
+            return false;
+        }
+        this.shots.push([x, y]);
+        const target = this.board[x][y];
+        if (target) {
+            target.hit();
+            this.board[x][y] = "shot";
+            return true
         } else {
-            this.missedShots.push([x, y])
+            this.board[x][y] = "missedShot";
+            return true
         }
     }
 
@@ -67,18 +95,6 @@ class Gameboard {
      */
     areShipsSunk() {
         return this.ships.filter(s => s.isSunk() === false).length > 0 ? false : true
-    }
-
-    #validateCoord(ship, x, y, orientation) {
-        if ((x < 0 || x >= 10) || (y < 0 || y >= 10)) {
-            return false
-        }
-        if (((y + ship.length) > 10 && orientation === "v")
-            ||
-            ((x + ship.length) > 10 && orientation === "h")) {
-            return false
-        }
-        return true
     }
 }
 

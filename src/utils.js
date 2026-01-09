@@ -25,13 +25,28 @@ const utils = (() => {
 
     /**
      * 
+     * @param {String} square 
+     * @param {HTMLElement} squareElement 
+     */
+    const addClassList = (square, squareElement) => {
+        if (square === "missedShot") {
+            squareElement.classList.add('missed')
+        }
+        if (square === "shot") {
+            squareElement.classList.add('attacked')
+        }
+    }
+
+
+    /**
+     * 
      * @param {Number} number 
      * @returns 
      */
     const randomNumber = (number) => {
-        return Math.floor(Math.random()) * number
+        return Math.floor(Math.random() * number)
     }
-    return { randomCoord }
+    return { randomCoord, addClassList }
 })()
 
 export default utils
